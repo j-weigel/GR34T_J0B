@@ -19,9 +19,9 @@
   // Minimal markdown: headings, paragraphs, lists, pipe tables and blockquotes.
   function markdown(src, toc, used, prefix) {
     const out = [];
-    let para = [], list = null, table = [], quote = [];
+    let para = [], list = null, table = [], quote = [], fence = null, indented = [];
     const flushPara = () => { if (para.length) { out.push(`<p>${inline(para.join(" "))}</p>`); para = []; } };
-    const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join("")}</${list.tag}>`); list = null; } };
+    const flushList = () => { if (list) { out.push(`<${list.tag}${list.start > 1 ? ` start="${list.start}"` : ""}>${list.items.map((i) => `<li>${inline(i)}</li>`).join("")}</${list.tag}>`); list = null; } };
     const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
     const flushTable = () => {
       if (!table.length) return;
@@ -32,8 +32,23 @@
       table = [];
     };
     const flushQuote = () => { if (quote.length) { out.push(`<blockquote>${inline(quote.join(" "))}</blockquote>`); quote = []; } };
-    const flush = () => { flushPara(); flushList(); flushTable(); flushQuote(); };
+    const flushIndented = () => { if (indented.length) { out.push(`<pre class="nb-pre"><code>${esc(indented.join("\n"))}</code></pre>`); indented = []; } };
+    const flush = () => { flushPara(); flushList(); flushTable(); flushQuote(); flushIndented(); };
     for (const line of src.split("\n")) {
+      // Fenced code blocks: ```lang ... ```
+      if (fence) {
+        if (/^\s*```/.test(line)) {
+          out.push(`<pre class="nb-pre"><code${fence.lang ? ` class="language-${esc(fence.lang)}"` : ""}>${esc(fence.lines.join("\n"))}</code></pre>`);
+          fence = null;
+        } else fence.lines.push(line);
+        continue;
+      }
+      const f = /^\s*```\s*(\w*)/.exec(line);
+      if (f) { flush(); fence = { lang: f[1] === "sh" ? "bash" : f[1], lines: [] }; continue; }
+      // Indented code (4+ spaces), outside lists and paragraphs
+      if (!list && !para.length && /^ {4,}\S/.test(line)) { flushTable(); flushQuote(); indented.push(line.slice(4)); continue; }
+      if (indented.length && !line.trim()) { indented.push(""); continue; }
+      flushIndented();
       // Colab-style headings may omit the space and wrap the title in emphasis: #***Title***
       const h = /^(#{1,6})\s*(.+)$/.exec(line);
       const li = /^\s*(?:([-*+])|(\d+)[.)])\s+(.+)$/.exec(line);
@@ -56,8 +71,8 @@
       } else if (li && !/^\s*(-{3,}|\*{3,})\s*$/.test(line)) {
         flushPara(); flushTable(); flushQuote();
         const tag = li[2] ? "ol" : "ul";
-        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
-        list.items.push(li[3]);
+        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [], start: li[2] ? +li[2] : 1 }; }
+        list.items.push(li[3].replace(/^\[ \]\s*/, "☐ ").replace(/^\[x\]\s*/i, "☑ "));
       } else if (/^\s*(-{3,}|\*{3,})\s*$/.test(line) || !line.trim()) {
         flush();
       } else if (list && /^\s{2,}\S/.test(line)) {
@@ -67,6 +82,7 @@
         para.push(line.trim());
       }
     }
+    if (fence) out.push(`<pre class="nb-pre"><code>${esc(fence.lines.join("\n"))}</code></pre>`);
     flush();
     return out.join("");
   }
@@ -92,8 +108,9 @@
           : `<pre>${esc(o.text.replace(/\n+$/, ""))}</pre>`
       ).join("");
       return `<div class="nb-cell">
-        <div class="bar"><span>${nb.kind === "script" ? esc(nb.name) : `In [${codeIndex}]`}</span><button class="copy" type="button">copy</button></div>
-        <pre><code class="language-python">${esc(cell.source)}</code></pre>
+        <div class="bar"><span>${cell.name ? esc(cell.name) : nb.kind === "script" ? esc(nb.name) : `In [${codeIndex}]`}</span>${
+          cell.download ? `<a class="copy" href="${esc(cell.download)}" download>download</a>` : ""}<button class="copy" type="button">copy</button></div>
+        <pre${cell.name ? ' class="nb-file"' : ""}><code class="language-${esc(cell.lang || "python")}">${esc(cell.source)}</code></pre>
         ${outs ? `<div class="nb-out"><div class="tag">OUT</div>${outs}</div>` : ""}
       </div>`;
     }).join("");
@@ -102,7 +119,7 @@
     host.innerHTML = (tocHtml ? `<nav class="toc" aria-label="Notebook sections">${tocHtml}</nav>` : "") + html;
 
     host.querySelectorAll(".nb-cell").forEach((cell) => {
-      const btn = cell.querySelector(".copy");
+      const btn = cell.querySelector("button.copy");
       const code = cell.querySelector("pre code");
       btn.addEventListener("click", async () => {
         try {

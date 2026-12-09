@@ -14,6 +14,9 @@ python3 -m http.server --directory docs 8000   # then visit http://localhost:800
 | `about.html`, `past-projects.html`, `experience.html`, `contact.html` | Module pages (placeholder content) |
 | `current-projects.html` | EvoComp Playground (DCS 340): explanation plus the notebook's code |
 | `dcs340.html` | DCS 340 page, split into three tabs: classic optimization, boids, Mario Kart |
+| `thesis.html` | Thesis page, split into four tabs, one per aphantasia task (README + scripts) |
+| `assets/thesis/<task>/` | Downloadable copies of each task's scripts and README |
+| `assets/js/tabs.js` | Tab switching for `dcs340.html` and `thesis.html` |
 | `mariokart/` | Copy of `MarioKartModel/web` plus result plots; re-copy after re-running `export.py` |
 | `assets/css/cosmos.css` | Shared theme: colors, fonts, panels, code blocks |
 | `assets/js/cosmos.js` | Background on every page: Milky Way, stars, quantum particles, page fades |
@@ -33,3 +36,13 @@ To add another project page, export its notebook under a new slug. Then copy `cu
 ## Publishing on GitHub Pages
 
 Push the repo, then go to **Settings → Pages → Deploy from a branch** and choose `main` and `/docs`.
+
+## Updating the thesis tasks
+
+The Thesis page shows copies of the scripts and READMEs in `~/AphantasiaThesisTasks`. After editing them there, run this from the repo root:
+
+```sh
+python3 tools/export_thesis_tasks.py
+```
+
+It copies only the scripts and READMEs. Participant data, spreadsheets, stimuli and backups are never exported.

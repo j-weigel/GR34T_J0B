@@ -36,17 +36,140 @@
     <header class="page-head">
       <div class="kicker">Current Projects</div>
       <h1>Thesis</h1>
-      <div class="ornament"><span>✦</span></div>
+      <p class="lede">Four PsychoPy tasks that measure visual imagery objectively, built for my thesis study of aphantasia.</p>
+      <nav class="part-nav part-tabs" role="tablist" aria-label="Tasks">
+        <a href="#binocular-rivalry" role="tab" aria-controls="binocular-rivalry">Binocular Rivalry Priming</a>
+        <a href="#pupillary-light-response" role="tab" aria-controls="pupillary-light-response">Pupillary Light Response</a>
+        <a href="#skin-conductance" role="tab" aria-controls="skin-conductance">Skin Conductance Level</a>
+        <a href="#eeg-imagery-probe" role="tab" aria-controls="eeg-imagery-probe">EEG Imagery Probe</a>
+      </nav>
     </header>
 
-    <section class="panel placeholder">
-      <h2>More coming soon</h2>
+    <div class="part" id="binocular-rivalry" role="tabpanel">
+    <header class="part-head">
+      <div class="kicker">Task I</div>
+      <h2>Binocular Rivalry Priming</h2>
+      <div class="ornament"><span>✦</span></div>
+    </header>
+    <p class="part-lede">Does imagining a pattern make you more likely to see it?</p>
+
+    <section class="panel">
+      <h2>What it does</h2>
+      <p>Participants wear red/green anaglyph glasses, so each eye sees a different grating. On each trial a cue (R or G) tells them which grating to imagine for 6 seconds; then both gratings flash together and they report which one they saw. In people with visual imagery, the imagined grating tends to win this binocular rivalry (Pearson et al., 2008).</p>
+      <p>An automated eye-dominance calibration first balances the two gratings, and the <strong>priming score</strong> follows the improved formula of Monzel et al. (2025), which keeps mixed percepts in the score. Mock trials (a split patch) check for response bias.</p>
+      <div class="tags"><span>Python</span><span>PsychoPy</span><span>NumPy</span><span>Binocular rivalry</span><span>Psychophysics</span></div>
+      <div class="file-list" aria-label="Download files">
+        <a href="assets/thesis/brp/README.md" download>README.md</a>
+        <a href="assets/thesis/brp/BRP_Aphantasia.py" download>BRP_Aphantasia.py</a>
+        <a href="assets/thesis/brp/run_experiment.sh" download>run_experiment.sh</a>
+      </div>
     </section>
+
+    <section class="code-space">
+      <h2 class="section">The Code</h2>
+      <p class="sub">The README and every script for this task.</p>
+      <div data-notebook="thesis-brp"></div>
+    </section>
+    </div>
+
+    <div class="part" id="pupillary-light-response" role="tabpanel">
+    <header class="part-head">
+      <div class="kicker">Task II</div>
+      <h2>Pupillary Light Response</h2>
+      <div class="ornament"><span>✦</span></div>
+    </header>
+    <p class="part-lede">Does imagining something bright make the pupil constrict?</p>
+
+    <section class="panel">
+      <h2>What it does</h2>
+      <p>After seeing a bright or dark shape, participants imagine it on a grey screen while an <strong>EyeLink 1000 Plus</strong> records their pupil at 1000&nbsp;Hz. Kay, Keogh, Andrillon &amp; Pearson (2022) found that the pupil constricts for imagined bright shapes and dilates for dark ones, but not in aphantasia.</p>
+      <p>The task runs 32 trials with every luminance calibrated in cd/m², and <code>analyze_plr.py</code> applies the pre-registered preprocessing and scores the dark-minus-bright imagery PLR from the EyeLink recordings.</p>
+      <div class="tags"><span>Python</span><span>PsychoPy</span><span>pylink</span><span>EyeLink</span><span>Pupillometry</span><span>pandas</span></div>
+      <div class="file-list" aria-label="Download files">
+        <a href="assets/thesis/plr/README.md" download>README.md</a>
+        <a href="assets/thesis/plr/plr_task.py" download>plr_task.py</a>
+        <a href="assets/thesis/plr/plr_config.py" download>plr_config.py</a>
+        <a href="assets/thesis/plr/plr_stimuli.py" download>plr_stimuli.py</a>
+        <a href="assets/thesis/plr/plr_lut.py" download>plr_lut.py</a>
+        <a href="assets/thesis/plr/luminance_calibration.py" download>luminance_calibration.py</a>
+        <a href="assets/thesis/plr/analyze_plr.py" download>analyze_plr.py</a>
+      </div>
+    </section>
+
+    <section class="code-space">
+      <h2 class="section">The Code</h2>
+      <p class="sub">The README and every script for this task.</p>
+      <div data-notebook="thesis-plr"></div>
+    </section>
+    </div>
+
+    <div class="part" id="skin-conductance" role="tabpanel">
+    <header class="part-head">
+      <div class="kicker">Task III</div>
+      <h2>Skin Conductance Level</h2>
+      <div class="ornament"><span>✦</span></div>
+    </header>
+    <p class="part-lede">Do frightening stories raise skin conductance without imagery?</p>
+
+    <section class="panel">
+      <h2>What it does</h2>
+      <p>Participants read five frightening stories, a few words at a time, each after a 50-second resting baseline, while <strong>BIOPAC</strong> records skin conductance. Wicken, Keogh &amp; Pearson (2021) found that skin conductance rose while reading in people with imagery, but not in aphantasia. An optional session shows frightening photographs as a perception control.</p>
+      <p>Event markers reach AcqKnowledge through a Black Box Toolkit USB TTL module, and every phrase is logged so it can be matched to its stretch of the recording. <code>biopac_trigger_test.py</code> checks each marker line before a session.</p>
+      <div class="tags"><span>Python</span><span>PsychoPy</span><span>BIOPAC</span><span>Skin conductance</span><span>pySerial</span></div>
+      <div class="file-list" aria-label="Download files">
+        <a href="assets/thesis/scl/scl_story_task.py" download>scl_story_task.py</a>
+        <a href="assets/thesis/scl/biopac_trigger_test.py" download>biopac_trigger_test.py</a>
+      </div>
+    </section>
+
+    <section class="code-space">
+      <h2 class="section">The Code</h2>
+      <p class="sub">The README and every script for this task.</p>
+      <div data-notebook="thesis-scl"></div>
+    </section>
+    </div>
+
+    <div class="part" id="eeg-imagery-probe" role="tabpanel">
+    <header class="part-head">
+      <div class="kicker">Task IV</div>
+      <h2>EEG Imagery Probe</h2>
+      <div class="ornament"><span>✦</span></div>
+    </header>
+    <p class="part-lede">What does the brain do while trying to imagine?</p>
+
+    <section class="panel">
+      <h2>What it does</h2>
+      <p>A task designed for this study: a short phrase such as <em>"a purple umbrella"</em> appears, and the participant brings it to mind for 10 seconds, then rates how vivid it was. Rest trials give a comparison. It follows 8 minutes each of eyes-open and eyes-closed resting state, all in one continuous <strong>EGI Net Station</strong> recording.</p>
+      <p>Every marker is sent on the screen flip it belongs to, carrying the trial type, item and trial number, so the recording can be segmented into one-second imagery windows. <code>netstation_marker_test.py</code> checks the markers before a session.</p>
+      <div class="tags"><span>Python</span><span>PsychoPy</span><span>EEG</span><span>EGI Net Station</span><span>egi-pynetstation</span></div>
+      <div class="file-list" aria-label="Download files">
+        <a href="assets/thesis/eeg/README.md" download>README.md</a>
+        <a href="assets/thesis/eeg/imagery_probe_task.py" download>imagery_probe_task.py</a>
+        <a href="assets/thesis/eeg/netstation_marker_test.py" download>netstation_marker_test.py</a>
+      </div>
+    </section>
+
+    <section class="code-space">
+      <h2 class="section">The Code</h2>
+      <p class="sub">The README and every script for this task.</p>
+      <div data-notebook="thesis-eeg"></div>
+    </section>
+    </div>
   </main>
 
   <footer class="foot">John Weigel</footer>
   <div class="veil" aria-hidden="true"></div>
 
+  <script>window.Prism = { manual: true };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="assets/data/thesis-brp.js?v=15"></script>
+  <script src="assets/data/thesis-plr.js?v=15"></script>
+  <script src="assets/data/thesis-scl.js?v=15"></script>
+  <script src="assets/data/thesis-eeg.js?v=15"></script>
   <script src="assets/js/cosmos.js?v=14"></script>
+  <script src="assets/js/notebook.js?v=16"></script>
+  <script src="assets/js/tabs.js?v=16"></script>
 </body>
 </html>

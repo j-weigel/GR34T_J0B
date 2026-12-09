@@ -199,29 +199,7 @@
   <script src="assets/data/evocomp-playground.js?v=14"></script>
   <script src="assets/data/boids-swarming.js?v=14"></script>
   <script src="assets/js/cosmos.js?v=14"></script>
-  <script src="assets/js/notebook.js?v=14"></script>
-  <script>
-    (function () {
-      var tabs = document.querySelectorAll('.part-tabs a');
-      var parts = document.querySelectorAll('.part');
-      function show(id, scroll) {
-        if (!document.getElementById(id) || !document.getElementById(id).classList.contains('part')) id = parts[0].id;
-        parts.forEach(function (p) { p.hidden = p.id !== id; });
-        tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('href') === '#' + id); });
-        if (scroll) document.querySelector('.part-tabs').scrollIntoView({ block: 'start' });
-      }
-      tabs.forEach(function (t) {
-        t.addEventListener('click', function (e) {
-          e.preventDefault();
-          var id = t.getAttribute('href').slice(1);
-          history.replaceState(null, '', '#' + id);
-          show(id, false);
-        });
-      });
-      window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
-      show(location.hash.slice(1), false);
-      if (location.hash) window.addEventListener('load', function () { window.scrollTo(0, 0); });
-    })();
-  </script>
+  <script src="assets/js/notebook.js?v=16"></script>
+  <script src="assets/js/tabs.js?v=16"></script>
 </body>
 </html>
