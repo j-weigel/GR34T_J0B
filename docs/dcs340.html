@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/cosmos.css?v=14">
+  <link rel="stylesheet" href="assets/css/cosmos.css?v=15">
 </head>
 <body>
   <canvas id="cosmos" aria-hidden="true"></canvas>
@@ -37,15 +37,17 @@
       <div class="kicker">Current Projects · DCS 340</div>
       <h1>EvoComp Playground</h1>
       <p class="lede">From classic optimization to evolutionary computing: coursework and experiments for DCS 340.</p>
-      <nav class="part-nav" aria-label="Sections">
-        <a href="#classic-optimization">Classic Optimization</a>
-        <a href="#evolutionary-computing">Evolutionary Computing</a>
+      <nav class="part-nav part-tabs" role="tablist" aria-label="Projects">
+        <a href="#classic-optimization" role="tab" aria-controls="classic-optimization">Classic Optimization Methods</a>
+        <a href="#boids" role="tab" aria-controls="boids">Boids &amp; Emergent Swarming</a>
+        <a href="#mariokart" role="tab" aria-controls="mariokart">Evolving the Perfect Lap</a>
       </nav>
     </header>
 
-    <header class="part-head" id="classic-optimization">
+    <div class="part" id="classic-optimization" role="tabpanel">
+    <header class="part-head">
       <div class="kicker">Part I</div>
-      <h2>Classic Optimization</h2>
+      <h2>Classic Optimization Methods</h2>
       <div class="ornament"><span>✦</span></div>
     </header>
     <p class="part-lede">An exploration of the classic optimization methods that come before evolutionary computing: how you find the top of a hill when you can only feel the ground under your feet.</p>
@@ -102,13 +104,16 @@
       <div data-notebook="evocomp-playground"></div>
     </section>
 
-    <header class="part-head" id="evolutionary-computing">
-      <div class="kicker">Part II</div>
-      <h2>Evolutionary Computing</h2>
+    </div>
+
+    <div class="part" id="boids" role="tabpanel">
+    <header class="part-head">
+      <div class="kicker">Part II · Evolutionary Computing</div>
+      <h2>Boids &amp; Emergent Swarming</h2>
       <div class="ornament"><span>✦</span></div>
     </header>
     <section class="panel">
-      <h2>Boids: Swarming as Emergence</h2>
+      <h2>Swarming as Emergence</h2>
       <p>This notebook explores the concept of swarming, Reynolds (1987). My personal interest in the topic comes from a cognitive and behavioral neuroscience approach. Convergent evolution has reproduced this complex adaptive system many times using simple rules. Reynolds computationally models this behavior in individual boids.</p>
       <div class="tags">
         <span>Python</span><span>NumPy</span><span>Matplotlib</span><span>Genetic Algorithms</span><span>Emergence</span><span>Jupyter</span>
@@ -123,6 +128,66 @@
       </div>
       <div data-notebook="boids-swarming"></div>
     </section>
+    </div>
+
+    <div class="part" id="mariokart" role="tabpanel">
+    <header class="part-head">
+      <div class="kicker">Part III · Evolutionary Algorithms</div>
+      <h2>Evolving the Perfect Lap</h2>
+      <div class="ornament"><span>✦</span></div>
+    </header>
+    <p class="part-lede">Four evolutionary algorithms race to find the fastest one-lap time trial of Moo Moo Meadows (Mario Kart 8 Deluxe, 150cc).</p>
+
+    <section class="panel">
+      <h2>What it does</h2>
+      <p>The course is traced directly from its map image, then a 60&nbsp;Hz physics simulation drives one fixed kart build (<strong>Yoshi + Teddy Buggy + Roller + Cloud Glider</strong>) with three mushrooms and mini-turbo drift boosts. Each algorithm evolves the <strong>racing line</strong>, <strong>where to drift</strong>, and <strong>when and how to fire the mushrooms</strong>, including shortcuts across the grass.</p>
+      <p>Every algorithm starts from the same initial distribution, uses the same simulator, and gets the same budget of 100,000 fitness evaluations, across six independent seeds.</p>
+      <p><strong>Result:</strong> Differential Evolution found the fastest lap, <strong>34.22&nbsp;s</strong>, 19.5&nbsp;s faster than a driver that follows the centre line. CMA-ES (35.22&nbsp;s), the (μ+λ) ES (35.37&nbsp;s), and the GA (35.47&nbsp;s) converged faster but settled on slower laps.</p>
+      <div class="tags">
+        <span>Python</span><span>NumPy</span><span>Numba</span><span>GA</span><span>ES</span><span>CMA-ES</span><span>Differential Evolution</span><span>Three.js</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="mariokart/index.html">✦ Open the race replay</a>
+        <a class="btn" href="mariokart/race3d.html">✦ Watch in 3D</a>
+      </div>
+    </section>
+
+    <div class="grid grid-2">
+      <article class="panel">
+        <h3>The genome</h3>
+        <p>78 genes in [−1, 1]: 36 lateral offsets of the racing line, 36 drift switches, 3 mushroom arming points, and 3 mushroom modes (fire now, or fire on first grass contact).</p>
+        <span class="rule">78 genes → one lap</span>
+      </article>
+      <article class="panel">
+        <h3>The fitness</h3>
+        <p>Simulated lap time in seconds; lower is better. A lap not finished within 75&nbsp;s scores 75 plus a penalty for the fraction of the lap left.</p>
+        <span class="rule">f = lap time (s)</span>
+      </article>
+      <article class="panel">
+        <h3>The physics</h3>
+        <p>Acceleration toward a speed cap, grip-limited cornering, drifts that charge blue / orange / purple mini-turbos, grass that slows you unless boosted, and walls and cows that cost most of your speed.</p>
+        <span class="rule">kart stats → physics constants</span>
+      </article>
+      <article class="panel">
+        <h3>The four models</h3>
+        <p>A Genetic Algorithm, a (μ+λ) Evolution Strategy, CMA-ES, and Differential Evolution, all logged the same way so their convergence can be compared directly.</p>
+        <span class="rule">GA · ES · CMA-ES · DE</span>
+      </article>
+    </div>
+
+    <section class="panel">
+      <h2>Convergence</h2>
+      <p>Best lap time against fitness evaluations for each algorithm, across all seeds.</p>
+      <img src="mariokart/convergence.png" alt="Convergence of the four evolutionary algorithms" style="width:100%;border-radius:8px">
+      <h2>Champions</h2>
+      <p>The racing line each algorithm's best kart found.</p>
+      <img src="mariokart/champions.png" alt="Champion racing lines of each algorithm" style="width:100%;border-radius:8px">
+    </section>
+
+    <section class="panel">
+      <p class="credit">Not affiliated with Nintendo. Mario Kart and Moo Moo Meadows are Nintendo's. The track's elevation isn't modelled, and the physics constants are a calibration rather than measurements of the game.</p>
+    </section>
+    </div>
   </main>
 
   <footer class="foot">John Weigel</footer>
@@ -135,5 +200,28 @@
   <script src="assets/data/boids-swarming.js?v=14"></script>
   <script src="assets/js/cosmos.js?v=14"></script>
   <script src="assets/js/notebook.js?v=14"></script>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.part-tabs a');
+      var parts = document.querySelectorAll('.part');
+      function show(id, scroll) {
+        if (!document.getElementById(id) || !document.getElementById(id).classList.contains('part')) id = parts[0].id;
+        parts.forEach(function (p) { p.hidden = p.id !== id; });
+        tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('href') === '#' + id); });
+        if (scroll) document.querySelector('.part-tabs').scrollIntoView({ block: 'start' });
+      }
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function (e) {
+          e.preventDefault();
+          var id = t.getAttribute('href').slice(1);
+          history.replaceState(null, '', '#' + id);
+          show(id, false);
+        });
+      });
+      window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
+      show(location.hash.slice(1), false);
+      if (location.hash) window.addEventListener('load', function () { window.scrollTo(0, 0); });
+    })();
+  </script>
 </body>
 </html>

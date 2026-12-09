@@ -1037,3 +1037,15 @@ dialog.reset { width: min(460px, calc(100vw - 32px)); }
   10%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -6px); }
 }
+
+/* ---- Tabbed project pages (DCS 340) ---------------------------------- */
+.part-tabs a[aria-selected="true"] {
+  color: #fff;
+  border-color: var(--cyan);
+  background: rgba(127, 216, 255, 0.12);
+  box-shadow: 0 0 12px rgba(127, 216, 255, 0.3);
+}
+.part[hidden] { display: none; }
+.part > .part-head:first-child { margin-top: 40px; }
+.panel .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.grid.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }

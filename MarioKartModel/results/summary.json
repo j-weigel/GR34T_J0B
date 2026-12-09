@@ -1,0 +1,178 @@
+{
+  "GA": {
+    "name": "Genetic Algorithm",
+    "finals": [
+      35.467,
+      36.05,
+      36.067,
+      36.583,
+      36.0,
+      36.117
+    ],
+    "median": 36.058,
+    "best": 35.467,
+    "worst": 36.583,
+    "mean": 36.047,
+    "std": 0.325,
+    "champion": {
+      "lap": 35.467,
+      "finished": true,
+      "drifts": 25,
+      "purple": 4,
+      "orange": 10,
+      "blue": 6,
+      "grass_boosted": 2.73,
+      "grass_slow": 0.03,
+      "wall_hits": 0,
+      "cow_hits": 0,
+      "mushrooms": 3,
+      "mush_on_grass": 0.58,
+      "top_speed": 28.98,
+      "avg_speed": 25.51
+    },
+    "generations": [
+      1667,
+      1667,
+      1667,
+      1667,
+      1667,
+      1667
+    ]
+  },
+  "ES": {
+    "name": "(\u03bc+\u03bb) Evolution Strategy",
+    "finals": [
+      36.067,
+      36.517,
+      36.317,
+      35.933,
+      35.367,
+      37.283
+    ],
+    "median": 36.192,
+    "best": 35.367,
+    "worst": 37.283,
+    "mean": 36.247,
+    "std": 0.586,
+    "champion": {
+      "lap": 35.367,
+      "finished": true,
+      "drifts": 21,
+      "purple": 3,
+      "orange": 7,
+      "blue": 10,
+      "grass_boosted": 6.88,
+      "grass_slow": 0.08,
+      "wall_hits": 0,
+      "cow_hits": 0,
+      "mushrooms": 3,
+      "mush_on_grass": 0.76,
+      "top_speed": 28.98,
+      "avg_speed": 25.58
+    },
+    "generations": [
+      1667,
+      1667,
+      1667,
+      1667,
+      1667,
+      1667
+    ]
+  },
+  "CMAES": {
+    "name": "CMA-ES",
+    "finals": [
+      36.133,
+      36.367,
+      36.0,
+      35.217,
+      36.583,
+      36.917
+    ],
+    "median": 36.25,
+    "best": 35.217,
+    "worst": 36.917,
+    "mean": 36.203,
+    "std": 0.532,
+    "champion": {
+      "lap": 35.217,
+      "finished": true,
+      "drifts": 23,
+      "purple": 1,
+      "orange": 10,
+      "blue": 7,
+      "grass_boosted": 5.35,
+      "grass_slow": 0.27,
+      "wall_hits": 0,
+      "cow_hits": 0,
+      "mushrooms": 3,
+      "mush_on_grass": 0.85,
+      "top_speed": 28.98,
+      "avg_speed": 25.69
+    },
+    "generations": [
+      5883,
+      5883,
+      5883,
+      5883,
+      5883,
+      5883
+    ]
+  },
+  "DE": {
+    "name": "Differential Evolution",
+    "finals": [
+      34.933,
+      34.7,
+      34.217,
+      34.517,
+      35.033,
+      34.4
+    ],
+    "median": 34.608,
+    "best": 34.217,
+    "worst": 35.033,
+    "mean": 34.633,
+    "std": 0.288,
+    "champion": {
+      "lap": 34.217,
+      "finished": true,
+      "drifts": 24,
+      "purple": 3,
+      "orange": 11,
+      "blue": 6,
+      "grass_boosted": 3.35,
+      "grass_slow": 0.12,
+      "wall_hits": 0,
+      "cow_hits": 0,
+      "mushrooms": 3,
+      "mush_on_grass": 0.6,
+      "top_speed": 28.98,
+      "avg_speed": 26.44
+    },
+    "generations": [
+      1667,
+      1667,
+      1667,
+      1667,
+      1667,
+      1667
+    ]
+  },
+  "baseline": {
+    "lap": 53.717,
+    "finished": true,
+    "drifts": 0,
+    "purple": 0,
+    "orange": 0,
+    "blue": 0,
+    "grass_boosted": 0.0,
+    "grass_slow": 4.5,
+    "wall_hits": 0,
+    "cow_hits": 4,
+    "mushrooms": 3,
+    "mush_on_grass": 0.0,
+    "top_speed": 28.98,
+    "avg_speed": 16.84
+  }
+}

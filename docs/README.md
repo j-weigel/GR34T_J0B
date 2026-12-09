@@ -13,6 +13,8 @@ python3 -m http.server --directory docs 8000   # then visit http://localhost:800
 | `index.html` | Home page: the neural void |
 | `about.html`, `past-projects.html`, `experience.html`, `contact.html` | Module pages (placeholder content) |
 | `current-projects.html` | EvoComp Playground (DCS 340): explanation plus the notebook's code |
+| `dcs340.html` | DCS 340 page, split into three tabs: classic optimization, boids, Mario Kart |
+| `mariokart/` | Copy of `MarioKartModel/web` plus result plots; re-copy after re-running `export.py` |
 | `assets/css/cosmos.css` | Shared theme: colors, fonts, panels, code blocks |
 | `assets/js/cosmos.js` | Background on every page: Milky Way, stars, quantum particles, page fades |
 | `assets/js/neurons.js` | Home-page neurons, axons, and signal firing. The `MODULES` list at the top sets labels, links, and positions |

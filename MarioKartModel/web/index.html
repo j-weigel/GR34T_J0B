@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolving the Perfect Lap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sunny race-day programme for a serious experiment - playful lettering, exact numbers.
+   IDEA: the trackside timing board + broadcast replay of a Moo Moo Meadows time trial.
+   PICTURE: the live top-down replay of the four evolved champions racing a centre-line ghost.
+   COLOUR and TYPE: meadow green dominant, sunrise peach support, barn red accent; Fredoka + Nunito Sans.
+   LAYOUT: replay first, then the chase (convergence), the evolution viewer, shortcuts, method, models. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fffaf2,#0f1a12);--ink:light-dark(#18241a,#eef3ea);--mute:light-dark(#566357,#a9b8aa);
+ --card:light-dark(#ffffff,#16241a);--line:light-dark(#e6dccb,#2a3a2d);
+ --meadow:#2f7d32;--deep:light-dark(#1d5a22,#0c2a10);--peach:light-dark(#ffe3c2,#3a2a1b);--barn:#d23a2b;
+ --GA:#e4572e;--ES:#2e86ab;--CMAES:#8a4fbe;--DE:#3bb273}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Nunito Sans",sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,54px);font-weight:700}h2{font-size:clamp(28px,3.4vw,40px);font-weight:600}h3{font-size:21px;font-weight:600}
+p{max-width:68ch}a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.sky{background:linear-gradient(180deg,#ffb36b,#ffd29a);color:#3b2410;padding-bottom:clamp(18px,2.4vw,30px)}
+.sky p{margin:.2em 0 0;font-weight:600}
+.hero{background:var(--deep);color:#f4fbef;padding-top:clamp(20px,2.6vw,34px)}
+nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:5}
+nav.scroll a{flex:none;text-decoration:none;padding:8px 14px;border-radius:99px;font-weight:700;font-size:14px;color:var(--mute)}
+nav.scroll a:hover{background:var(--peach);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+html{scroll-padding-top:72px}
+.race{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:stretch}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.map{aspect-ratio:1.2;min-height:0;border-radius:18px;overflow:hidden;background:#2e5a22;box-shadow:0 12px 30px #0005}
+.board{background:#0b1f0e;border:2px solid #ffffff22;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;font-variant-numeric:tabular-nums}
+.board .clock{font:600 40px/1 Fredoka,sans-serif;color:#ffe08a}
+.row{display:grid;grid-template-columns:22px 12px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14.5px}
+.row .sw{width:12px;height:12px;border-radius:3px}.row .tm{font-weight:800;white-space:nowrap}
+.row .st{grid-column:3/5;font-size:12.5px;color:#b9cdb8;margin-top:-6px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+button,select{font:700 15px "Nunito Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid transparent;background:#ffffff1f;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+button[aria-pressed=true]{background:#ffd166;color:#2b1d05}
+.light button{background:var(--peach);color:var(--ink)}.light button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+a.btn3d{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#d23a2b;color:#fff;font-weight:800;text-decoration:none}
+a.btn3d:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+input[type=range]{flex:1 1 200px;accent-color:#ffd166;min-height:44px}
+.light input[type=range]{accent-color:var(--barn)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;margin-top:10px;opacity:.92}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:22px}
+.stat{background:#ffffff14;border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:600 clamp(26px,3vw,34px)/1.1 Fredoka,sans-serif;white-space:nowrap}
+.stat span{font-size:14px;opacity:.85}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.chart{min-height:380px}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.models .card h3{display:flex;gap:10px;align-items:center}.models .card h3 i{width:14px;height:14px;border-radius:4px;flex:none}
+.models dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:10px 0 0}.models dt{color:var(--mute)}.models dd{margin:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:800}
+.genes{display:grid;grid-template-columns:repeat(39,minmax(0,1fr));gap:2px;margin:14px 0 8px}
+.genes div{aspect-ratio:1/2.4;border-radius:2px}
+.note{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px;color:#fff}
+pre{overflow-x:auto;background:light-dark(#18241a,#08110a);color:#d8f0d0;border-radius:12px;padding:14px 16px;font-size:14px}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+footer{background:var(--deep);color:#cfe3cb;font-size:14px}
+@media(max-width:900px){.race,.grid2{grid-template-columns:minmax(0,1fr)}.genes{grid-template-columns:repeat(26,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.map{aspect-ratio:0.95}.board .clock{font-size:32px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band sky" id="top"><div class="wrap">
+   <h1 id="headline">Four evolutionary algorithms race for the perfect lap of Moo Moo Meadows</h1>
+   <p id="sub">One kart (Yoshi · Teddy Buggy · Roller · Cloud Glider), 150cc, three mushrooms, drift boosts, one lap.</p>
+</div></div>
+<header class="band hero">
+ <div class="wrap">
+  <div class="race">
+   <div>
+    <div class="fig map"><canvas id="raceCv" aria-label="Top-down replay of the final race"></canvas></div>
+    <div class="ctrls">
+     <button id="playBtn" aria-pressed="true">Pause</button>
+     <button id="restartBtn">Restart</button>
+     <input type="range" id="tSlider" min="0" max="1000" value="0" aria-label="Race time">
+     <select id="speedSel" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+     <a class="btn3d" href="race3d.html">Watch in 3D</a>
+    </div>
+    <div class="legend"><span><i style="background:#4aa3ff"></i>drifting</span><span><i style="background:#ff9a1f"></i>mini-turbo</span><span><i style="background:#c06cff"></i>ultra mini-turbo</span><span><i style="background:#ff3b30"></i>mushroom</span><span>Moo Moo herds graze on the road in the meadow.</span></div>
+   </div>
+   <aside class="board" aria-live="off">
+    <div style="font-size:13px;opacity:.8">Race clock</div>
+    <div class="clock" id="clock">0.00</div>
+    <div id="lb"></div>
+   </aside>
+  </div>
+  <div class="stats" id="heroStats"></div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#chase">The chase</a><a href="#evolve">Watch it evolve</a><a href="#shortcuts">Shortcuts</a><a href="#sim">The simulator</a><a href="#genome">The genome</a><a href="#models">The four models</a><a href="#numbers">Full results</a><a href="#run">Run it</a><a href="race3d.html">3D replay</a></nav>
+
+<section class="band" id="chase"><div class="wrap grid2">
+ <div>
+  <h2 id="chaseTitle">Who got fastest, fastest</h2>
+  <div class="card"><div class="fig chart"><svg id="conv" role="img" aria-label="Best lap time versus fitness evaluations"></svg></div>
+  <div class="ctrls light"><button id="seedBtn" aria-pressed="false">Show every seed</button><span class="note" id="convNote"></span></div></div>
+ </div>
+ <div id="chaseText"></div>
+</div></section>
+
+<section class="band" id="evolve" style="background:var(--peach)"><div class="wrap">
+ <h2>Watch the racing line evolve</h2>
+ <p>Each frame is the best lap the algorithm had found after that many simulated laps. Early lines hug the centre and waste mushrooms on straights; later ones drift every bend, cut the insides of the meadow corners and save the mushrooms for grass.</p>
+ <div class="ctrls light" id="evoBtns" role="group" aria-label="Algorithm"></div>
+ <div class="race" style="margin-top:14px">
+  <div class="fig map"><canvas id="evoCv" aria-label="Best racing line at the selected point of evolution"></canvas></div>
+  <aside class="card" style="display:flex;flex-direction:column;gap:12px">
+   <div class="note">Evaluations used</div><div id="evoEv" style="font:600 34px/1 Fredoka,sans-serif">0</div>
+   <div class="note">Best lap so far</div><div id="evoLap" style="font:600 34px/1 Fredoka,sans-serif">-</div>
+   <div class="note" id="evoGen"></div>
+   <div class="ctrls light" style="margin-top:0"><button id="evoPlay" aria-pressed="false">Play</button></div>
+   <input type="range" id="evoSlider" min="0" max="10" value="0" aria-label="Evaluations">
+  </aside>
+ </div>
+ <div class="legend" style="color:var(--ink)"><span><i style="background:#1d1d1d"></i>straight driving</span><span><i style="background:#2f7bff"></i>drifting</span><span><i style="background:#ff9a1f"></i>mini-turbo boost</span><span><i style="background:#ff3b30"></i>mushroom</span><span><i style="background:#fff;outline:1px solid #888"></i>on grass without boost</span></div>
+</div></section>
+
+<section class="band" id="shortcuts"><div class="wrap grid2">
+ <div><h2 id="cutTitle">Mushrooms and shortcuts</h2>
+  <div class="fig map"><canvas id="cutCv" aria-label="Where each champion used mushrooms"></canvas></div>
+  <div class="legend" id="cutLegend"></div></div>
+ <div id="cutText"></div>
+</div></section>
+
+<section class="band" id="sim" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+ <h2>The simulator: Moo Moo Meadows, rebuilt in 2D</h2>
+ <div class="grid2">
+  <div>
+   <p>Real Mario Kart can't be driven by an optimiser tens of thousands of times, so this project recreates the course and the kart as a deterministic top-down physics model, stepped 60 times per simulated second. One lap is simulated in under a millisecond, which is what makes hundreds of thousands of evaluations possible.</p>
+   <p><b>The course</b> is traced directly from the Moo Moo Meadows course map: the road, meadow, central hill, trees, barn, sheds and cow pen are segmented from the map image and scaled to a <span id="trkLen"></span> m lap. It runs in the real driving order: a short straight into a gradual left past the farm and silo, a left into the meadow where two Moo Moo herds graze on the road, the serpentine, a slight right over the ramp, a left into the Monty Mole stretch, the grassy hills with several routes between the mounds, and a slight left to the finish. The road is about <span id="roadW"></span> m wide with grass out to the fences. Grass is legal, just slow, so shortcuts are decided by geometry, as in the game.</p>
+   <p><b>Driving.</b> A pure-pursuit driver follows whatever racing line the genome describes. The physics decide how well it can: grip limits how tight a line can be at speed, sharp non-drift turns scrub speed, and walls and cows cost most of your momentum.</p>
+   <p><b>Drifting</b> holds a much tighter arc and charges a mini-turbo while on the road: blue after <span id="mt1"></span> s, orange after <span id="mt2"></span> s, purple (ultra) after <span id="mt3"></span> s, releasing boosts of <span id="mtb"></span> s. A drift is a little slower than driving straight, so it only pays in bends. Drift sparks don't charge on grass.</p>
+   <p><b>Mushrooms</b> give <span id="mushT"></span> s at <span id="mushC"></span>× top speed and cancel the off-road penalty, which on its own caps the kart at <span id="grassC"></span>% of top speed.</p>
+  </div>
+  <div>
+   <h3>The kart</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>Stat</th><th>Points</th><th>In-game</th><th>Used as</th></tr></thead><tbody id="kartTbl"></tbody></table></div>
+   <p class="note">Points are the sum of Yoshi + Teddy Buggy + Roller + Cloud Glider. In-game value = (points + 3) / 4, per the Super Mario Wiki's MK8 Deluxe stat tables. Mapping stats to physics constants is this project's own calibration. For scale: the Mario Kart 8 Deluxe 150cc staff ghost on this course runs 1:41.846 for three laps, about 33.9 s a lap.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="genome"><div class="wrap">
+ <h2>The genome: 78 numbers describe one lap</h2>
+ <p>Every algorithm evolves the same vector of 78 real numbers in [-1, 1]; fitness is the simulated lap time in seconds (lower is better). Laps that don't finish within 75 s score 75 plus a penalty for the distance left. Below is the overall champion's genome.</p>
+ <div class="genes" id="genes" aria-label="Champion genome"></div>
+ <div class="legend" style="color:var(--ink)"><span><i style="background:#2e86ab"></i>36 racing-line offsets (up to 55 m left or right of the centre line)</span><span><i style="background:#3bb273"></i>36 drift switches, one per segment</span><span><i style="background:#d23a2b"></i>3 mushroom arming points</span><span><i style="background:#e8a33d"></i>3 mushroom modes</span></div>
+ <p class="note">A mushroom mode ≤ 0 fires the mushroom as soon as its arming point is passed. A mode &gt; 0 is "shortcut mode": the mushroom waits for the first grass contact after arming, with a 5 s fuse. That encoding is what lets evolution tie line changes and mushroom timing together.</p>
+</div></section>
+
+<section class="band" id="models" style="background:var(--peach)"><div class="wrap">
+ <h2>The four models</h2>
+ <p>All four start from the same distribution (a line near the centre with random drift and mushroom genes), use the same simulator and the same budget of fitness evaluations, and run on several independent seeds.</p>
+ <div class="models" id="modelCards"></div>
+</div></section>
+
+<section class="band" id="numbers"><div class="wrap">
+ <h2>Full results</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Median</th><th>Best</th><th>Worst</th><th>Std dev</th><th>Champion drifts</th><th>MTs (blue/orange/purple)</th><th>Boosted grass</th><th>Avg speed</th></tr></thead><tbody id="resTbl"></tbody></table></div>
+ <p class="note" id="resNote"></p>
+ <h3 style="margin-top:28px">Limits of the model</h3>
+ <p>The layout is traced from the 2D course map, so it is flat: the game's hills and elevation are not modelled, and the brown dashed lines along the road are treated as painted edges rather than fences. The map has no scale bar, so the lap length is calibrated so that optimised laps land near the real staff-ghost pace. Monty Moles and the ramp's trick boost are not simulated. Physics constants are calibrated from the menu stats, not measured from the game. There are no items besides your own three mushrooms, no opponents, no jumps or tricks, no rocket start, and cows follow fixed, repeatable paths so every lap is deterministic. Lap times are simulator seconds: comparable with each other, only roughly with the real game.</p>
+</div></section>
+
+<section class="band" id="run" style="background:var(--card);border-top:1px solid var(--line)"><div class="wrap">
+ <h2>Run it yourself</h2>
+ <p>Python 3.10+, numpy, scipy, matplotlib, scikit-image, Pillow and (strongly recommended) numba.</p>
+ <pre><code>pip install numpy scipy matplotlib numba scikit-image pillow
+cd src
+python run_experiments.py --budget 100000 --seeds 6 --workers 4
+python export.py          # writes results/*.png, results/summary.json and web/data.js
+open ../web/index.html</code></pre>
+ <p class="note">Files: <code>track.py</code> (course + terrain raster), <code>sim.py</code> (kart physics, genome decoding, fitness), <code>algorithms.py</code> (GA, ES, CMA-ES, DE), <code>run_experiments.py</code>, <code>export.py</code>.</p>
+</div></section>
+<footer class="band"><div class="wrap">A student evolutionary-computing project. Not affiliated with or endorsed by Nintendo; Mario Kart and Moo Moo Meadows are Nintendo's. All course and kart graphics here are original schematic drawings.</div></footer>
+
+<script src="data.js"></script>
+<script src="mapdraw.js"></script>
+<script>
+(async()=>{
+const MAP = await MapDraw.init(window.MMM);
+const GROUND = MapDraw.paintGround(MAP, 2);
+const D = window.MMM, A = D.algos, ORDER = D.order, B = D.track.bounds;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2 = x => (+x).toFixed(2), f1 = x => (+x).toFixed(1);
+const ranked = ORDER.slice().sort((a,b)=>A[a].summary.lap-A[b].summary.lap);
+const medRank = ORDER.slice().sort((a,b)=>median(A[a].seeds.map(s=>s.best))-median(A[b].seeds.map(s=>s.best)));
+function median(a){const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+const W1 = ranked[0], base = D.baseline;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- text filled from data ---------- */
+const gain = base.summary.lap - A[W1].summary.lap;
+document.getElementById('headline').textContent = `${A[W1].name} evolves the fastest lap of Moo Moo Meadows: ${f2(A[W1].summary.lap)} s`;
+document.getElementById('sub').textContent = `${f2(gain)} s faster than a driver that follows the centre line (${f2(base.summary.lap)} s). One kart (Yoshi · Teddy Buggy · Roller · Cloud Glider), 150cc, three mushrooms, drift boosts, one lap. Four evolutionary algorithms, ${D.budget.toLocaleString()} simulated laps each, ${A[W1].seeds.length} seeds.`;
+document.getElementById('heroStats').innerHTML = ranked.map(k=>`<div class="stat" style="border-left:6px solid ${A[k].color}"><span>${esc(A[k].name)} champion</span><b>${f2(A[k].summary.lap)} s</b><span>median of seeds ${f2(median(A[k].seeds.map(s=>s.best)))} s</span></div>`).join('') +
+ `<div class="stat" style="border-left:6px solid #9aa0a6"><span>Centre-line driver</span><b>${f2(base.summary.lap)} s</b><span>no drifting, mushrooms on the start straight</span></div>`;
+const K = D.kart;
+document.getElementById('trkLen').textContent = Math.round(D.track.length);
+document.getElementById('roadW').textContent = Math.round(2*D.track.road);
+document.getElementById('mt1').textContent = K.mt_thresholds[0];document.getElementById('mt2').textContent = K.mt_thresholds[1];document.getElementById('mt3').textContent = K.mt_thresholds[2];
+document.getElementById('mtb').textContent = K.mt_boosts.join(' / ');
+document.getElementById('mushT').textContent = K.mush_time;document.getElementById('mushC').textContent = K.mush_cap;
+document.getElementById('grassC').textContent = Math.round(K.grass_cap*100);
+const pts = {speed:8,accel:16,weight:6,handling:14,offroad:11,miniturbo:18};
+const use = {speed:`top speed ${f1(K.vmax)} m/s`,accel:'strong launch and recovery',weight:'(no collisions with karts)',handling:'tighter grip and drift arcs',offroad:`grass cap ${Math.round(K.grass_cap*100)}% of top speed`,miniturbo:'fast mini-turbo charging'};
+const nm = {speed:'Speed',accel:'Acceleration',weight:'Weight',handling:'Handling',offroad:'Off-road traction',miniturbo:'Mini-turbo'};
+document.getElementById('kartTbl').innerHTML = Object.keys(pts).map(k=>`<tr><td>${nm[k]}</td><td>${pts[k]}</td><td>${K.stats[k]}</td><td style="text-align:left;white-space:normal">${use[k]}</td></tr>`).join('');
+
+/* ---------- map drawing ---------- */
+function view(cv){
+  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1, 2);
+  cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr);
+  const W = cv.width, H = cv.height, bw = B[2]-B[0], bh = B[3]-B[1];
+  const s = Math.min(W/bw, H/bh)*1.0, ox = (W-bw*s)/2, oy = (H-bh*s)/2;
+  return {cv, ctx:cv.getContext('2d'), W, H, s, dpr, X:x=>ox+(x-B[0])*s, Y:y=>H-oy-(y-B[1])*s};
+}
+const C = D.track.center;
+function strokeLoop(ctx,v,w,col){ctx.beginPath();C.forEach((p,i)=>i?ctx.lineTo(v.X(p[0]),v.Y(p[1])):ctx.moveTo(v.X(p[0]),v.Y(p[1])));ctx.closePath();ctx.lineWidth=w*v.s;ctx.strokeStyle=col;ctx.lineJoin='round';ctx.stroke()}
+function disc(ctx,v,x,y,r,col){ctx.beginPath();ctx.arc(v.X(x),v.Y(y),r*v.s,0,7);ctx.fillStyle=col;ctx.fill()}
+function trackLayer(v){
+  const o = document.createElement('canvas'); o.width=v.W; o.height=v.H; const c=o.getContext('2d');
+  c.fillStyle='#3a7629'; c.fillRect(0,0,v.W,v.H);
+  for(let i=0;i<260;i++){const x=(i*97.13)%v.W, y=(i*57.71*1.3)%v.H;c.fillStyle=i%2?'#346b25':'#40812f';c.beginPath();c.arc(x,y,(6+i%5*3)*v.dpr,0,7);c.fill()}
+  c.imageSmoothingEnabled=true;
+  c.drawImage(GROUND, v.X(B[0]), v.Y(B[3]), (B[2]-B[0])*v.s, (B[3]-B[1])*v.s);
+  MapDraw.draw2D(c, v, D);
+  return o;
+}
+function cows(ctx,v,t){
+  D.track.cows.forEach(c=>{const n=Math.hypot(c[2],c[3]),off=c[4]*Math.sin(c[5]*t+c[6]);
+    const x=c[0]+c[2]/n*off,y=c[1]+c[3]/n*off,X=v.X(x),Y=v.Y(y),r=D.track.cow_r*v.s;
+    ctx.save();ctx.translate(X,Y);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(2,3,r*1.2,r*.8,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,0,r*1.2,r*.8,0,0,7);ctx.fill();
+    ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-r*.4,-r*.2,r*.3,0,7);ctx.arc(r*.4,r*.25,r*.25,0,7);ctx.fill();
+    ctx.fillStyle='#f3a5b5';ctx.beginPath();ctx.arc(r*1.15,0,r*.35,0,7);ctx.fill();ctx.restore()});
+}
+const sparkCol=['','#4aa3ff','#ff9a1f','#c06cff'];
+function kart(ctx,v,x,y,h,col,code,dh,label){
+  const X=v.X(x),Y=v.Y(y),s=v.s*1.7, drift=code&1, tier=(code>>5)&3, mt=(code>>1)&3, mush=code&8;
+  const ang=-h-(drift?Math.sign(dh||0)*0.45:0);
+  ctx.save();ctx.translate(X,Y);ctx.rotate(ang);
+  if(mush||mt){ctx.fillStyle=mush?'#ff3b30':sparkCol[mt];ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(-2.2*s,-.9*s);ctx.lineTo(-(mush?6.5:4.5)*s,0);ctx.lineTo(-2.2*s,.9*s);ctx.fill();ctx.globalAlpha=1}
+  if(drift&&tier){ctx.fillStyle=sparkCol[tier];for(const sy of[-1,1]){ctx.beginPath();ctx.arc(-1.9*s,sy*1.25*s,.75*s,0,7);ctx.fill()}}
+  ctx.fillStyle='#0006';ctx.fillRect(-1.9*s+1,-1.3*s+2,3.8*s,2.6*s);
+  ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(-1.9*s,-1.25*s,3.8*s,2.5*s,.7*s);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(.5*s,0,.65*s,0,7);ctx.fill();
+  ctx.restore();
+  if(label){ctx.font=`800 ${12*v.dpr}px "Nunito Sans",sans-serif`;ctx.fillStyle='#fff';ctx.strokeStyle='#0009';ctx.lineWidth=3*v.dpr;ctx.strokeText(label,X+9*v.dpr,Y-8*v.dpr);ctx.fillText(label,X+9*v.dpr,Y-8*v.dpr)}
+}
+
+/* ---------- final race ---------- */
+const racers = [...ORDER.map(k=>({k,name:A[k].name,short:k==='CMAES'?'CMA-ES':k,color:A[k].color,r:A[k].race,lap:A[k].summary.lap})),
+  {k:'base',name:'Centre-line driver',short:'Centre',color:'#cfd3d6',r:base.race,lap:base.summary.lap}];
+const TEND = Math.max(...racers.map(r=>r.lap))+2;
+const rcv=document.getElementById('raceCv'); let rv, rlayer, rt=0, playing=!reduce, speed=1, last=0;
+const slider=document.getElementById('tSlider');
+function sizeRace(){rv=view(rcv);rlayer=trackLayer(rv);drawRace()}
+function idxAt(r,t){const n=r.t.length;let i=Math.min(n-1,Math.max(0,Math.round(t*30)-1));while(i>0&&r.t[i]>t)i--;while(i<n-1&&r.t[i+1]<=t)i++;return i}
+function drawRace(){
+  const c=rv.ctx;c.drawImage(rlayer,0,0);cows(c,rv,rt);
+  const rows=[];
+  racers.slice().reverse().forEach(R=>{
+    const r=R.r,i=idxAt(r,rt),j0=Math.max(0,i-45);
+    c.beginPath();for(let j=j0;j<=i;j++){const X=rv.X(r.x[j]),Y=rv.Y(r.y[j]);j===j0?c.moveTo(X,Y):c.lineTo(X,Y)}
+    c.strokeStyle=R.color+'aa';c.lineWidth=2.2*rv.dpr;c.lineCap='round';c.stroke();
+    const dh=i>0?((r.h[i]-r.h[i-1]+9.42)%6.283)-3.14:0;
+    kart(c,rv,r.x[i],r.y[i],r.h[i],R.color,rt>R.lap?0:r.c[i],dh,R.short);
+    rows.push({R,p:rt>=R.lap?1+1/R.lap:r.p[i],i});
+  });
+  rows.sort((a,b)=>b.p-a.p);
+  document.getElementById('clock').textContent=f2(rt);
+  document.getElementById('lb').innerHTML=rows.map((o,n)=>{const R=o.R,done=rt>=R.lap,code=R.r.c[o.i];
+    const st=done?'finished':`${f1(R.r.v[o.i])} m/s`+(code&8?' · mushroom!':(code>>1)&3?' · mini-turbo':(code&1)?' · drifting':(code&16)?' · on the grass':'');
+    return `<div class="row"><span style="font-weight:800">${n+1}</span><span class="sw" style="background:${R.color}"></span><span>${esc(R.name)}</span><span class="tm">${done?f2(R.lap)+' s':Math.round(Math.min(o.p,1)*100)+'%'}</span><span class="st">${st}</span></div>`}).join('');
+  slider.value=Math.round(rt/TEND*1000);
+}
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;
+  if(playing){rt+=dt*speed;if(rt>TEND){rt=0}drawRace()}requestAnimationFrame(loop)}
+const pb=document.getElementById('playBtn');
+function setPlay(p){playing=p;pb.textContent=p?'Pause':'Play';pb.setAttribute('aria-pressed',p)}
+pb.onclick=()=>setPlay(!playing);
+document.getElementById('restartBtn').onclick=()=>{rt=0;drawRace();setPlay(true)};
+slider.oninput=()=>{rt=slider.value/1000*TEND;drawRace()};
+document.getElementById('speedSel').onchange=e=>speed=+e.target.value;
+setPlay(playing);
+
+/* ---------- convergence chart ---------- */
+const conv=document.getElementById('conv');let showSeeds=false;
+function drawConv(){
+  const W=conv.clientWidth,H=conv.clientHeight,small=W<520,m={l:44,r:small?78:118,t:14,b:40};
+  const g=D.grid,xmax=D.budget;
+  const all=ORDER.flatMap(k=>A[k].q3.concat(A[k].q1));
+  const ymin=Math.floor(Math.min(...ORDER.flatMap(k=>A[k].seeds.map(s=>s.best)))-0.3), ymax=Math.ceil(base.summary.lap+0.2);
+  const X=x=>m.l+(x/xmax)*(W-m.l-m.r), Y=y=>m.t+(1-(Math.min(y,ymax)-ymin)/(ymax-ymin))*(H-m.t-m.b);
+  let s='';
+  const ystep=ymax-ymin>12?4:ymax-ymin>6?2:1;for(let y=ymin;y<=ymax;y+=ystep){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="currentColor" stroke-opacity=".12"/><text x="${m.l-8}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${y}s</text>`}
+  const step=xmax>60000?20000:10000;
+  for(let x=0;x<=xmax;x+=step){s+=`<text x="${X(x)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${small?x/1000+'k':x.toLocaleString()}</text>`}
+  s+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle" font-size="12.5" fill="currentColor" opacity=".8">simulated laps (fitness evaluations)</text>`;
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(base.summary.lap)}" y2="${Y(base.summary.lap)}" stroke="#9aa0a6" stroke-dasharray="5 5"/><text x="${W-m.r+6}" y="${Y(base.summary.lap)+4}" font-size="12.5" font-weight="800" fill="#8a9096">Centre ${f2(base.summary.lap)}</text>`;
+  ORDER.forEach(k=>{const a=A[k];
+    const band='M'+g.map((x,i)=>`${X(x)},${Y(a.q3[i])}`).join('L')+'L'+g.map((x,i)=>`${X(x)},${Y(a.q1[i])}`).reverse().join('L')+'Z';
+    if(!showSeeds)s+=`<path d="${band}" fill="${a.color}" opacity=".14"/>`;
+    if(showSeeds)a.seeds.forEach(sd=>s+=`<path d="M${g.map((x,i)=>`${X(x)},${Y(sd.curve[i])}`).join('L')}" fill="none" stroke="${a.color}" stroke-width="1.2" opacity=".55"/>`);
+    s+=`<path d="M${g.map((x,i)=>`${X(x)},${Y(a.median[i])}`).join('L')}" fill="none" stroke="${a.color}" stroke-width="3"/>`;
+  });
+  // labels at right end, de-overlapped
+  const ends=ORDER.map(k=>({k,y:Y(A[k].median.at(-1))})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  ends.forEach(e=>s+=`<text x="${W-m.r+6}" y="${e.y+4}" font-size="13" font-weight="800" fill="${A[e.k].color}">${e.k==='CMAES'?'CMA-ES':e.k} ${f2(A[e.k].median.at(-1))}</text>`);
+  conv.innerHTML=s;
+}
+const roConv=new ResizeObserver(drawConv);roConv.observe(conv);
+const sb=document.getElementById('seedBtn');sb.onclick=()=>{showSeeds=!showSeeds;sb.setAttribute('aria-pressed',showSeeds);sb.textContent=showSeeds?'Show median + spread':'Show every seed';drawConv()};
+document.getElementById('convNote').textContent=`Lines: median best-so-far across ${A[W1].seeds.length} seeds; band: interquartile range; dashed: centre-line driver.`;
+// narrative
+function at(k,ev){const i=Math.min(D.grid.length-1,D.grid.findIndex(x=>x>=ev));return A[k].median[i]}
+const early=Math.round(D.budget*0.1), fastEarly=ORDER.slice().sort((a,b)=>at(a,early)-at(b,early))[0];
+const medW=medRank[0];
+document.getElementById('chaseTitle').textContent=`${A[fastEarly].name.replace(/ \(.*/,'')} leads early; ${A[medW].name} finishes ahead`;
+document.getElementById('chaseText').innerHTML=`
+<p>After ${early.toLocaleString()} simulated laps the median ${esc(A[fastEarly].name)} run is at <b>${f2(at(fastEarly,early))} s</b>, the quickest start of the four. By the end of the ${D.budget.toLocaleString()}-lap budget the order is:</p>
+<ol>${medRank.map(k=>`<li><b style="color:${A[k].color}">${esc(A[k].name)}</b>: median ${f2(median(A[k].seeds.map(s=>s.best)))} s, best seed ${f2(A[k].summary.lap)} s</li>`).join('')}</ol>
+${(()=>{const plateau=k=>{const m=A[k].median,last=m.at(-1);const i=m.findIndex(v=>v-last<0.02);return D.grid[i]};
+ const ga=A.GA.median,de=A.DE.median;let cross=null;for(let i=ga.length-1;i>=0;i--){if(de[i]>=ga[i]){cross=i+1<ga.length?D.grid[i+1]:null;break}}
+ return `<p>The curves show four different personalities. <b>CMA-ES</b> learns which genes move together, so it plunges first, then its step size collapses around the first good basin: its median is within 0.02 s of its final value by ${plateau('CMAES').toLocaleString()} laps. The <b>Evolution Strategy</b> sits on a plateau until a lucky self-adapted step jumps it to a new line, then stalls by about ${plateau('ES').toLocaleString()} laps. The <b>GA</b> improves quickly and keeps finding small gains through crossover. <b>Differential Evolution</b> (rand/1) explores most broadly: slow at first, but it never stops improving${cross?`, and its median passes the GA's at about ${cross.toLocaleString()} laps`:''}.</p>`})()}
+<p class="note">Spread between seeds is large: the landscape is rugged, because a mushroom only pays off when it lines up with a grass cut. Toggle “Show every seed” to see it.</p>`;
+
+/* ---------- evolution viewer ---------- */
+const ecv=document.getElementById('evoCv');let ev_,elayer,ek=W1,ei=0,eplay=false,etimer=0;
+const es=document.getElementById('evoSlider');
+document.getElementById('evoBtns').innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="${k===ek}" style="border-color:${A[k].color}">${esc(A[k].name)}</button>`).join('')+`<button data-k="ALL" aria-pressed="false">Compare all four</button>`;
+document.querySelectorAll('#evoBtns button').forEach(b=>b.onclick=()=>{ek=b.dataset.k;document.querySelectorAll('#evoBtns button').forEach(x=>x.setAttribute('aria-pressed',x===b));setupEvo();drawEvo()});
+function snapAt(k,i){const S=A[k].snaps;let j=Math.min(i,S.length-1);while(j>0&&S[j].same)j--;return {s:S[j],cur:S[Math.min(i,S.length-1)]}}
+function segColor(c){return c&8?'#ff3b30':(c>>1)&3?((c>>1)&3)===3?'#c06cff':'#ff9a1f':c&1?'#2f7bff':c&16?'#ffffff':'#1d1d1d'}
+function drawLine(c,v,s,w,alpha,mono){
+  c.globalAlpha=alpha;c.lineCap='round';c.lineWidth=w*v.dpr;
+  for(let j=1;j<s.x.length;j++){c.beginPath();c.moveTo(v.X(s.x[j-1]),v.Y(s.y[j-1]));c.lineTo(v.X(s.x[j]),v.Y(s.y[j]));c.strokeStyle=mono||segColor(s.c[j]);c.stroke()}
+  c.globalAlpha=1;
+  if(!mono||alpha>.9)(s.mush||[]).forEach(m=>{const X=v.X(m[0]),Y=v.Y(m[1]);c.fillStyle='#ff3b30';c.beginPath();c.arc(X,Y,6*v.dpr,Math.PI,0);c.fill();c.fillStyle='#fff';c.fillRect(X-2.5*v.dpr,Y,5*v.dpr,4*v.dpr);c.fillStyle='#fff';c.beginPath();c.arc(X,Y-3*v.dpr,1.6*v.dpr,0,7);c.fill()});
+}
+function setupEvo(){const n=ek==='ALL'?Math.max(...ORDER.map(k=>A[k].snaps.length)):A[ek].snaps.length;es.max=n-1;ei=Math.min(ei,n-1);es.value=ei}
+function sizeEvo(){ev_=view(ecv);elayer=trackLayer(ev_);drawEvo()}
+function drawEvo(){
+  const c=ev_.ctx;c.drawImage(elayer,0,0);
+  if(ek==='ALL'){
+    ORDER.forEach(k=>{const {s}=snapAt(k,ei);drawLine(c,ev_,s,3,.95,A[k].color)});
+    const {cur}=snapAt(ORDER[0],ei);
+    document.getElementById('evoEv').textContent=cur.evals.toLocaleString();
+    document.getElementById('evoLap').innerHTML=ORDER.map(k=>`<span style="color:${A[k].color};font-size:20px;display:block">${k==='CMAES'?'CMA-ES':k} ${f2(snapAt(k,ei).s.lap)} s</span>`).join('');
+    document.getElementById('evoGen').textContent='Each line is that algorithm’s best lap at this budget.';
+  }else{
+    for(let b=3;b>=1;b--){if(ei-b*3>=0){drawLine(c,ev_,snapAt(ek,ei-b*3).s,2,.18,A[ek].color)}}
+    const {s,cur}=snapAt(ek,ei);drawLine(c,ev_,s,3.4,1);
+    document.getElementById('evoEv').textContent=cur.evals.toLocaleString();
+    document.getElementById('evoLap').textContent=s.finished?f2(s.lap)+' s':'did not finish';
+    document.getElementById('evoGen').textContent=`Generation ${cur.gen.toLocaleString()} · ${A[ek].name} (seed ${A[ek].champ_seed}, its best run)`;
+  }
+}
+es.oninput=()=>{ei=+es.value;drawEvo()};
+const ep=document.getElementById('evoPlay');
+ep.onclick=()=>{eplay=!eplay;ep.textContent=eplay?'Pause':'Play';ep.setAttribute('aria-pressed',eplay);if(eplay&&ei>=+es.max)ei=0;clearInterval(etimer);if(eplay)etimer=setInterval(()=>{if(ei>=+es.max){ep.click();return}ei++;es.value=ei;drawEvo()},140)};
+
+/* ---------- shortcuts ---------- */
+const ccv=document.getElementById('cutCv');
+function drawCut(){const v=view(ccv),c=v.ctx;c.drawImage(trackLayer(v),0,0);
+  ORDER.forEach(k=>{const r=A[k].race;c.lineCap='round';
+    for(let j=1;j<r.x.length;j++){const cd=r.c[j],boosted=(cd&16)&&((cd&8)||((cd>>1)&3));
+      c.beginPath();c.moveTo(v.X(r.x[j-1]),v.Y(r.y[j-1]));c.lineTo(v.X(r.x[j]),v.Y(r.y[j]));
+      c.strokeStyle=A[k].color;c.globalAlpha=boosted?1:.35;c.lineWidth=(boosted?5:1.6)*v.dpr;c.stroke()}
+    c.globalAlpha=1;
+    r.mush.forEach(m=>{c.fillStyle=A[k].color;c.strokeStyle='#fff';c.lineWidth=2*v.dpr;c.beginPath();c.arc(v.X(m[0]),v.Y(m[1]),6*v.dpr,0,7);c.fill();c.stroke()});
+  });}
+document.getElementById('cutLegend').innerHTML=ORDER.map(k=>`<span><i style="background:${A[k].color}"></i>${esc(A[k].name)}</span>`).join('')+'<span>Thick: boosted across grass. Dots: mushroom fired.</span>';
+const tot=k=>A[k].summary;
+const nm2=k=>k==='CMAES'?'CMA-ES':k;
+const mu=k=>{const M=A[k].race.mush;return {grass:M.filter(m=>m[4]>=0.3).length,launch:M.filter(m=>m[3]<0.04).length,other:M.filter(m=>m[4]<0.3&&m[3]>=0.04).length}};
+const allGrass=ORDER.every(k=>mu(k).grass>=2), anyLaunch=ORDER.filter(k=>mu(k).launch>0);
+document.getElementById('cutTitle').textContent=allGrass?'Mushrooms are for grass, not straights':'Two ways to spend a mushroom: launch or shortcut';
+const describe=k=>{const u=mu(k),p=[];if(u.grass)p.push(`${u.grass} to cut across grass`);if(u.launch)p.push(`${u.launch} to launch off the standing start`);if(u.other)p.push(`${u.other} on the road`);return p.join(', ')};
+document.getElementById('cutText').innerHTML=`
+<p>Nobody told the algorithms where the shortcuts are, or what a mushroom is for. Each one had to discover that a mushroom cancels the grass penalty (which otherwise caps the kart at ${Math.round(K.grass_cap*100)}% of top speed), so firing it as the kart leaves the road lets it cut the inside of a bend.${anyLaunch.length?` A second use also emerged: with no rocket start in the simulator, a mushroom fired from a standstill gets the kart up to speed far faster than its engine can.`:''}</p>
+<ul>${ORDER.map(k=>`<li><b style="color:${A[k].color}">${esc(A[k].name)}</b> champion: ${describe(k)}.</li>`).join('')}</ul>
+<p>Most of the cuts land where players cut in the real game: the turn at the end of the meadow and across the grassy hills before the finish, two of the course's known mushroom shortcuts.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Champion</th><th>Boosted grass</th><th>Slow grass</th><th>Mushrooms on grass</th></tr></thead><tbody>
+${ORDER.map(k=>`<tr><td><span class="pill" style="background:${A[k].color}">${nm2(k)}</span></td><td>${f2(tot(k).grass_boosted)} s</td><td>${f2(tot(k).grass_slow)} s</td><td>${mu(k).grass} of 3</td></tr>`).join('')}
+<tr><td>Centre line</td><td>${f2(base.summary.grass_boosted)} s</td><td>${f2(base.summary.grass_slow)} s</td><td>0 of 3</td></tr></tbody></table></div>
+<p class="note">"Boosted grass" counts any boost (mushroom or mini-turbo) while off-road. A mushroom counts as a grass cut when at least 30% of its boost is spent on grass.</p>`;
+
+/* ---------- genome strip ---------- */
+const G=A[W1].genome,n=D.genome.n_ctrl;
+const gcol=(i,x)=>{const a=(Math.abs(x)*0.85+0.15).toFixed(2);
+  if(i<n)return x>=0?`rgba(46,134,171,${a})`:`rgba(228,87,46,${a})`;
+  if(i<2*n)return x>0?'#3bb273':'light-dark(#e4eadf,#2a3a2d)';
+  if(i<2*n+3)return `rgba(210,58,43,${((x+1)/2*0.85+0.15).toFixed(2)})`;return x>0?'#e8a33d':'light-dark(#efe3cf,#3a2f20)'};
+document.getElementById('genes').innerHTML=G.map((x,i)=>`<div title="gene ${i}: ${(+x).toFixed(2)}" style="background:${gcol(i,x)}"></div>`).join('');
+
+/* ---------- model cards + table ---------- */
+const info={
+ GA:['A population of 60 laps. Parents are chosen by 3-way tournaments, blended with BLX-α crossover (α = 0.3), then each gene mutates with probability 3/78 by a Gaussian step. The 2 best laps survive unchanged (elitism).','Population 60 · tournament 3 · crossover 0.9 · σ 0.12 · elites 2'],
+ ES:['A (μ/ρ + λ) Evolution Strategy: 12 parents produce 60 children by averaging 2 parents and adding Gaussian noise. Each lap carries its own step size, which mutates log-normally, so the search tunes its own exploration. Parents and children compete for survival.','μ 12 · λ 60 · ρ 2 · σ₀ 0.15 · plus-selection'],
+ CMAES:['Covariance Matrix Adaptation samples laps from a multivariate Gaussian and updates its mean, step size and full 78×78 covariance from the best half of each generation. It learns correlations, such as "move these three line points inward together".','λ 17 · μ 8 · σ₀ 0.10 · bound penalty'],
+ DE:['Differential Evolution builds each trial lap from three random members: a + F·(b − c), with F dithered in [0.4, 0.9], then binomial crossover (CR 0.9) with its target. The trial replaces its target only if it is at least as fast.','NP 60 · DE/rand/1/bin · CR 0.9 · F∈[0.4, 0.9]']};
+document.getElementById('modelCards').innerHTML=ORDER.map(k=>{const a=A[k],ss=a.seeds.map(s=>s.best);return `<article class="card"><h3><i style="background:${a.color}"></i>${esc(a.name)}</h3><p style="font-size:15px">${info[k][0]}</p>
+<dl><dt>Settings</dt><dd>${info[k][1]}</dd><dt>Generations</dt><dd>${a.seeds[0].gens.toLocaleString()} per run</dd><dt>Median lap</dt><dd>${f2(median(ss))} s</dd><dt>Best lap</dt><dd>${f2(Math.min(...ss))} s</dd></dl></article>`}).join('');
+document.getElementById('resTbl').innerHTML=medRank.map(k=>{const a=A[k],ss=a.seeds.map(s=>s.best),mu=ss.reduce((x,y)=>x+y)/ss.length,sd=Math.sqrt(ss.reduce((x,y)=>x+(y-mu)**2,0)/ss.length),s=a.summary;
+ return `<tr><td><span class="pill" style="background:${a.color}">${k==='CMAES'?'CMA-ES':k}</span></td><td>${f2(median(ss))} s</td><td>${f2(Math.min(...ss))} s</td><td>${f2(Math.max(...ss))} s</td><td>${f2(sd)} s</td><td>${s.drifts}</td><td>${s.blue} / ${s.orange} / ${s.purple}</td><td>${f2(s.grass_boosted)} s</td><td>${f1(s.avg_speed)} m/s</td></tr>`}).join('')+
+ `<tr><td>Centre line</td><td>${f2(base.summary.lap)} s</td><td></td><td></td><td></td><td>0</td><td>0 / 0 / 0</td><td>0.00 s</td><td>${f1(base.summary.avg_speed)} m/s</td></tr>`;
+document.getElementById('resNote').textContent=`${A[W1].seeds.length} independent seeds per model, ${D.budget.toLocaleString()} fitness evaluations each. Drift and boost columns describe each model's single best lap.`;
+
+/* ---------- sizing ---------- */
+const roMaps=new ResizeObserver(()=>{sizeRace();sizeEvo();drawCut()});
+roMaps.observe(rcv);
+setupEvo();sizeRace();sizeEvo();drawCut();
+ei=+es.max;es.value=ei;drawEvo();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
