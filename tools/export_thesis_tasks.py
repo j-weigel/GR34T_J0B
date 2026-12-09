@@ -28,6 +28,22 @@ TASKS = [
     ("eeg", "EEG Task", ["README.md", "imagery_probe_task.py", "netstation_marker_test.py"]),
 ]
 
+# README sections (## headings) left out of the published copies.
+OMIT_SECTIONS = {
+    ("plr", "README.md"): ["Pre-registration issues to fix before registering"],
+}
+
+
+def omit_sections(text, headings):
+    """Drop each '## heading' section, up to the next heading of level 1 or 2."""
+    out, skipping = [], False
+    for line in text.splitlines(keepends=True):
+        if line.startswith("## ") or line.startswith("# "):
+            skipping = line.lstrip("#").strip() in headings
+        if not skipping:
+            out.append(line)
+    return "".join(out)
+
 
 def main():
     src_root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "AphantasiaThesisTasks"
@@ -42,7 +58,12 @@ def main():
             text = src.read_text(encoding="utf-8")
             if not text.strip():
                 continue  # skip empty files
-            shutil.copy2(src, out_dir / name)
+            omit = OMIT_SECTIONS.get((slug, name))
+            if omit:
+                text = omit_sections(text, omit)
+                (out_dir / name).write_text(text, encoding="utf-8")
+            else:
+                shutil.copy2(src, out_dir / name)
             href = f"assets/thesis/{slug}/{name}"
             downloads.append({"name": name, "href": href})
             if name.lower().endswith(".md"):

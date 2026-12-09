@@ -117,38 +117,6 @@ Timing, luminances, stimulus sizes, the 32-trial design, the beep cue, the 1–4
 the baseline window, the imagery window (15–20 s), the absence of catch trials, and the after-image
 exclusion all match both sources.
 
-## Pre-registration issues to fix before registering
-
-1. **Blink rule conflict.** The Field 11 pupillometry section says gaps longer than 100 ms "mark the
-   trial for exclusion". The Analysis Plan instead excludes trials with more than 20% track loss.
-   Ordinary blinks last about 100–400 ms, and each trial lasts about 20 s, so the Field 11 rule
-   would exclude nearly every trial. The code uses the Analysis Plan rule; set
-   `LONG_GAP_EXCLUDES_TRIAL` to switch rules. I'd suggest revising Field 11: interpolate blinks up
-   to a stated maximum (for example 500 ms), leave longer gaps as missing, and keep the 20% rule.
-2. **No padding around blinks.** EyeLink pupil values are distorted for a short time before and
-   after each detected blink. Padding of 50–100 ms is common. `BLINK_PAD_MS` is 0 for now; choose
-   a value and state it.
-3. **Track-loss epoch isn't defined.** The code uses the baseline window plus the imagery window.
-4. **Pupil measure isn't defined.** "Arbitrary units as recorded" leaves open whether it's area or
-   diameter, and a dark-minus-bright difference in area scales differently. The code records
-   diameter, which is closer to Kay's mm diameter.
-5. **How set sizes are combined isn't defined.** Kay reported Set-Size-One and Set-Size-Four
-   separately. The pre-registration gives a single dark-minus-bright score. The code outputs the
-   trial-pooled score, both per-set-size scores, and their mean. Name the primary one.
-6. **The Set-Size-Four stimuli aren't all unique.** I took the four-triangle layout from Kay's
-   Fig. 1A: two tip-to-tip pairs, offset diagonally, with a bounding box of 18.9° × 10.8° that
-   matches the text. That layout looks the same after a 180° rotation, so for Set-Size-Four the
-   0°/180° stimuli are identical, as are the 90°/270° stimuli. That leaves 24 distinct images, not
-   32, which weakens the pre-registration's claim that every trial shows a new stimulus. The best
-   fix is to ask R. Keogh (the corresponding author) for the original stimulus files or MATLAB
-   code. Otherwise, disclose it.
-7. **Gaze position changes measured pupil size** with a desktop tracker. The pre-registration
-   doesn't mention this. Kay checked eccentricity. The code reports mean gaze eccentricity during
-   imagery for each trial and participant, so the same check is possible.
-8. **Which eye** isn't stated. The code uses the right eye, following Kay.
-9. A minor point: Kay's Methods says pupil-difference scores are Bright minus Dark, but their
-   Results and figures use Dark minus Bright. The pre-registration correctly uses Dark minus Bright.
-
 ## Details neither source specifies (our choices, all in `plr_config.py`)
 
 - Fixation cross: 0.6° across, 0.08° lines, at 117 cd/m².
